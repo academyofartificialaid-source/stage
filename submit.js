@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import { save } from './_store.js';
 import { json } from './_auth.js';
 
-const MAX_CV = 5 * 1024 * 1024;
+// Vercel refuses request bodies above ~4.5 MB; base64 adds ~37%, so the CV must stay under 3 MB.
+const MAX_CV = 3 * 1024 * 1024;
 const SUBJECTS = ['maths', 'francais'];
 const SUBJECT_LABEL = { maths: 'Mathématiques', francais: 'Français' };
 const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
