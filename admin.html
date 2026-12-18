@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Candidatures — Administration</title>
+<style>
+  :root { --navy:#0f2347; --gold:#e0a526; --ink:#1b2540; --mute:#6a7590; --line:#d9e0ee; --bg:#f3f6fc; --err:#c8372d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  header h1 { margin:0; font-size:18px; }
+  main { max-width:1100px; margin:20px auto; padding:0 14px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+  .bar .count { font-weight:700; margin-inline-end:auto; }
+  button, .btn { font:inherit; font-size:14px; font-weight:700; padding:8px 12px; border:0; border-radius:10px; background:var(--navy); color:#fff; cursor:pointer; text-decoration:none; }
+  button.ghost { background:#fff; color:var(--navy); border:2px solid var(--line); }
+  button.del { background:var(--err); }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(15,35,71,.08); }
+  th, td { padding:10px; text-align:start; border-bottom:1px solid var(--line); font-size:14px; vertical-align:top; }
+  th { background:#eef3fb; color:var(--navy); }
+  .msg { color:var(--mute); }
+  .login { max-width:340px; margin:80px auto; background:#fff; padding:22px; border-radius:16px; box-shadow:0 4px 16px rgba(15,35,71,.1); }
+  .login input { width:100%; font:inherit; padding:10px; border:2px solid var(--line); border-radius:10px; margin:8px 0; }
+  .err { color:var(--err); font-weight:600; min-height:20px; }
+  .wrap { overflow-x:auto; }
+  .muted { color:var(--mute); font-size:13px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h2 style="margin:0 0 6px;color:var(--navy)">Accès administration</h2>
+  <form id="lf">
+    <input type="password" id="key" placeholder="Clé d'administration" autocomplete="current-password" required>
+    <button type="submit" style="width:100%">Entrer</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>Candidatures stage — enseignants</h1>
+    <button class="ghost" id="out">Se déconnecter</button>
+  </header>
+  <main>
+    <div class="bar">
+      <span class="count" id="count"></span>
+      <button class="ghost" id="reload">Actualiser</button>
+      <button class="ghost" id="csv">Exporter CSV</button>
+      <button class="ghost" id="names">Copier la liste des noms</button>
+    </div>
+    <p class="msg" id="empty" hidden>Aucune candidature pour le moment.</p>
+    <div class="wrap">
+      <table id="table" hidden>
+        <thead><tr>
+          <th>Date</th><th>Nom</th><th>Matière</th><th>Ville</th><th>Contact</th><th>Diplôme</th><th>Expérience</th><th>Message</th><th>CV</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted">Les données sont stockées de façon privée. Supprimez les candidatures que vous n'utilisez plus.</p>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let key = sessionStorage.getItem('k') || '';
+let items = [];
+const api = (path, opt = {}) => fetch(path, { ...opt, headers: { 'x-admin-key': key } });
+
+function cell(text) { const td = document.createElement('td'); td.textContent = text || ''; return td; }
+
+async function load() {
+  const r = await api('/api/list');
+  if (r.status === 401) { key = ''; sessionStorage.removeItem('k'); $('app').hidden = true; $('login').hidden = false; return false; }
+  items = (await r.json()).items || [];
+  $('login').hidden = true; $('app').hidden = false;
+  $('count').textContent = items.length + ' candidature(s)';
+  $('empty').hidden = items.length > 0;
+  $('table').hidden = items.length === 0;
+  const tb = $('rows'); tb.textContent = '';
+  for (const it of items) {
+    const tr = document.createElement('tr');
+    tr.append(cell(new Date(it.at).toLocaleString('fr-MA')), cell(it.nom), cell(it.matiere), cell(it.ville));
+    const contact = cell(''); contact.textContent = it.email + '\n' + it.tel; contact.style.whiteSpace = 'pre-line';
+    tr.append(contact, cell(it.diplome), cell(it.experience ? it.experience : '—'), cell(it.message));
+    const tdCv = document.createElement('td');
+    const cv = document.createElement('button'); cv.className = 'ghost'; cv.textContent = 'Télécharger';
+    cv.onclick = async () => {
+      const r2 = await api('/api/cv?id=' + it.id);
+      if (!r2.ok) return alert('CV introuvable.');
+      const blob = await r2.blob();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `CV - ${it.nom}.${it.cvExt}`; a.click(); URL.revokeObjectURL(a.href);
+    };
+    tdCv.append(cv);
+    const tdDel = document.createElement('td');
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Supprimer';
+    del.onclick = async () => {
+      if (!confirm('Supprimer définitivement la candidature de « ' + it.nom + ' » ?')) return;
+      await api('/api/list?id=' + it.id, { method: 'DELETE' }); load();
+    };
+    tdDel.append(del);
+    tr.append(tdCv, tdDel);
+    tb.append(tr);
+  }
+  return true;
+}
+
+$('lf').addEventListener('submit', async (e) => {
+  e.preventDefault(); key = $('key').value; $('lerr').textContent = '';
+  if (await load()) { sessionStorage.setItem('k', key); $('key').value = ''; } else $('lerr').textContent = 'Clé incorrecte.';
+});
+$('reload').onclick = load;
+$('out').onclick = () => { key = ''; sessionStorage.removeItem('k'); location.reload(); };
+$('names').onclick = () => navigator.clipboard.writeText(items.map((it, i) => (i + 1) + '. ' + it.nom + ' — ' + it.matiere).join('\n'));
+$('csv').onclick = () => {
+  const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['Date', 'Nom', 'Matière', 'Ville', 'E-mail', 'Téléphone', 'Diplôme', 'Expérience', 'Message', 'CV'];
+  const lines = items.map((it) => [it.at, it.nom, it.matiere, it.ville, it.email, it.tel, it.diplome, it.experience, it.message, `CV - ${it.nom}.${it.cvExt}`].map(esc).join(';'));
+  const blob = new Blob(['\ufeff' + [head.join(';'), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'candidatures.csv'; a.click();
+};
+if (key) load();
+</script>
+</body>
+</html>

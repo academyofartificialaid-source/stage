@@ -1,0 +1,9 @@
+{
+  "name": "a2id-candidatures-stage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node dev.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@vercel/blob": "^2.0.0" }
+}

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Candidature stage enseignants — A²ID Academy</title>
+<link rel="icon" href="logo.webp">
+<style>
+  :root { --navy:#0f2347; --gold:#e0a526; --ink:#1b2540; --mute:#6a7590; --line:#d9e0ee; --bg:#f3f6fc; --ok:#1c9d6b; --err:#c8372d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  .top { background:var(--navy); color:#fff; padding:26px 18px 60px; text-align:center; }
+  .top h1 { margin:6px 0 0; font-size:24px; }
+  .top .k { font-size:13px; letter-spacing:2px; color:var(--gold); font-weight:700; }
+  .card { max-width:520px; margin:-40px auto 28px; background:#fff; border-radius:20px; padding:22px 20px 24px; box-shadow:0 10px 30px rgba(15,35,71,.12); width:calc(100% - 28px); }
+  .card > p { margin:0 0 14px; color:var(--mute); font-size:15px; }
+  label.f { display:block; font-weight:700; font-size:15px; margin:14px 0 6px; color:var(--navy); }
+  input[type=text], input[type=email], input[type=tel], select, textarea { width:100%; font:inherit; font-size:16px; padding:11px 12px; border:2px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
+  textarea { min-height:80px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--navy); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:480px) { .row { grid-template-columns:1fr; } }
+  .radios { display:flex; gap:10px; }
+  .radios label { flex:1; border:2px solid var(--line); border-radius:12px; padding:11px; text-align:center; font-weight:700; cursor:pointer; }
+  .radios input { display:none; }
+  .radios input:checked + span { color:var(--navy); }
+  .radios label:has(input:checked) { border-color:var(--navy); background:#eef3fb; }
+  .drop { display:flex; flex-direction:column; align-items:center; gap:4px; border:2px dashed var(--gold); border-radius:14px; background:#fffaf0; padding:16px; text-align:center; cursor:pointer; }
+  .drop input { display:none; }
+  .drop b { color:var(--navy); }
+  .drop small { color:var(--mute); }
+  .consent { display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:14px; color:var(--mute); }
+  .consent input { margin-top:4px; width:18px; height:18px; }
+  .hp { position:absolute; left:-9999px; }
+  button { width:100%; margin-top:18px; font:inherit; font-size:18px; font-weight:800; padding:14px; border:0; border-radius:14px; background:var(--navy); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  .msg { margin-top:14px; padding:11px 14px; border-radius:12px; font-size:15px; font-weight:600; display:none; }
+  .msg.err { display:block; background:#fdecea; color:var(--err); }
+  .done { text-align:center; padding:14px 0; }
+  .done h2 { color:var(--ok); margin:6px 0; }
+  .done p { color:var(--mute); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="k">A²ID ACADEMY</div>
+  <h1>Candidature — stage d'enseignement</h1>
+</header>
+
+<main class="card">
+  <form id="form" novalidate>
+    <p>Remplissez ce formulaire et joignez votre CV (PDF ou Word, 5 Mo maximum). Les champs marqués sont obligatoires.</p>
+
+    <label class="f" for="nom">Nom et prénom *</label>
+    <input type="text" id="nom" maxlength="80" autocomplete="name" required>
+
+    <div class="row">
+      <div>
+        <label class="f" for="email">E-mail *</label>
+        <input type="email" id="email" maxlength="120" autocomplete="email" required>
+      </div>
+      <div>
+        <label class="f" for="tel">Téléphone *</label>
+        <input type="tel" id="tel" maxlength="20" autocomplete="tel" placeholder="+212 6…" required>
+      </div>
+    </div>
+
+    <label class="f" for="ville">Ville *</label>
+    <input type="text" id="ville" maxlength="60" required>
+
+    <label class="f">Matière enseignée *</label>
+    <div class="radios">
+      <label><input type="radio" name="matiere" value="maths"><span>Mathématiques</span></label>
+      <label><input type="radio" name="matiere" value="francais"><span>Français</span></label>
+    </div>
+
+    <label class="f" for="diplome">Diplôme le plus élevé *</label>
+    <input type="text" id="diplome" maxlength="120" placeholder="ex. Licence en mathématiques" required>
+
+    <label class="f" for="experience">Années d'expérience</label>
+    <select id="experience">
+      <option value="">—</option>
+      <option value="0">Aucune</option>
+      <option value="1">1 an</option>
+      <option value="2">2 ans</option>
+      <option value="3">3 à 5 ans</option>
+      <option value="6">Plus de 5 ans</option>
+    </select>
+
+    <label class="f">CV (PDF ou Word) *</label>
+    <label class="drop" id="drop">
+      <input type="file" id="cv" accept=".pdf,.docx,application/pdf">
+      <b id="cvName">Cliquez pour choisir votre CV</b>
+      <small>PDF ou DOCX, 5 Mo maximum</small>
+    </label>
+
+    <label class="f" for="message">Message (facultatif)</label>
+    <textarea id="message" maxlength="1000"></textarea>
+
+    <label class="consent"><input type="checkbox" id="consent"> <span>J'accepte que mes informations et mon CV soient utilisés uniquement pour l'examen de ma candidature par l'académie.</span></label>
+
+    <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="msg" id="msg" role="alert"></div>
+    <button type="submit" id="send">Envoyer ma candidature</button>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h2>Candidature envoyée, merci !</h2>
+    <p>L'académie vous contactera si votre profil correspond.</p>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let cvData = null;
+const MAX = 5 * 1024 * 1024;
+const OK_TYPES = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+function fail(t) { const m = $('msg'); m.textContent = t; m.className = 'msg err'; }
+function clearMsg() { $('msg').className = 'msg'; }
+
+$('cv').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  cvData = null;
+  if (!f) return;
+  const name = f.name.toLowerCase();
+  if (!(name.endsWith('.pdf') || name.endsWith('.docx')) || f.size > MAX) {
+    fail('Le CV doit être un PDF ou un DOCX de 5 Mo maximum.');
+    $('cvName').textContent = 'Cliquez pour choisir votre CV';
+    e.target.value = '';
+    return;
+  }
+  clearMsg();
+  $('cvName').textContent = f.name;
+  const reader = new FileReader();
+  reader.onload = () => { cvData = reader.result; };
+  reader.readAsDataURL(f);
+});
+
+function read(v) { return v.replace(/\s+/g, ' ').trim(); }
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearMsg();
+  const body = {
+    nom: read($('nom').value), email: read($('email').value), tel: read($('tel').value),
+    ville: read($('ville').value), matiere: document.querySelector('input[name=matiere]:checked')?.value || '',
+    diplome: read($('diplome').value), experience: $('experience').value, message: read($('message').value),
+    consent: $('consent').checked, website: $('website').value,
+  };
+  if (body.nom.length < 5 || !body.nom.includes(' ')) return fail('Indiquez votre nom et prénom.');
+  if (!body.email) return fail('Indiquez votre e-mail.');
+  if (!body.tel) return fail('Indiquez votre téléphone.');
+  if (!body.ville) return fail('Indiquez votre ville.');
+  if (!body.matiere) return fail('Choisissez la matière enseignée.');
+  if (!body.diplome) return fail('Indiquez votre diplôme.');
+  if (!cvData) return fail('Joignez votre CV (PDF ou DOCX).');
+  if (!body.consent) return fail('Cochez la case de consentement pour envoyer votre candidature.');
+  body.cv = cvData;
+
+  const btn = $('send');
+  btn.disabled = true; btn.textContent = 'Envoi en cours…';
+  try {
+    const r = await fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'server');
+    $('form').hidden = true; $('done').hidden = false; window.scrollTo({ top: 0 });
+  } catch (err) {
+    const msgs = {
+      nom: 'Nom et prénom invalides.', email: 'E-mail invalide.', tel: 'Téléphone invalide.', ville: 'Ville invalide.',
+      matiere: 'Matière invalide.', diplome: 'Diplôme invalide.', experience: 'Expérience invalide.',
+      cv: 'Le CV n’est pas accepté (PDF ou DOCX, 5 Mo maximum).', consent: 'Consentement requis.',
+      server: 'Problème côté serveur. Réessayez plus tard ou contactez l’académie.',
+    };
+    fail(msgs[err.message] || 'Envoi impossible. Vérifiez votre connexion et réessayez.');
+    btn.disabled = false; btn.textContent = 'Envoyer ma candidature';
+  }
+});
+</script>
+</body>
+</html>
