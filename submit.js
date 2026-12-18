@@ -9,6 +9,18 @@ const SUBJECT_LABEL = { maths: 'Mathématiques', francais: 'Français' };
 const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 export async function POST(request) {
+  try {
+    return await handle(request);
+  } catch (e) {
+    // Never return a non-JSON 500: always say what failed (no secrets in the message).
+    console.error('submit failed', e);
+    return json({ error: 'server', detail: describe(e) }, 500);
+  }
+}
+
+const describe = (e) => `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 200)}`;
+
+async function handle(request) {
   let data;
   try { data = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
   if (data.website) return json({ ok: true }); // hidden field: only bots fill it
@@ -42,6 +54,9 @@ export async function POST(request) {
   const ext = isPdf ? 'pdf' : 'docx';
   const type = isPdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
+  // On Vercel the store must be connected (BLOB_READ_WRITE_TOKEN); say so clearly instead of a generic error.
+  if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) return json({ error: 'storage' }, 503);
+
   const at = new Date().toISOString();
   const id = at.replace(/[-:.TZ]/g, '').slice(0, 14) + '-' + crypto.randomBytes(5).toString('hex');
   const meta = {
@@ -54,7 +69,7 @@ export async function POST(request) {
     await save(`subs/${id}.json`, JSON.stringify(meta), 'application/json');
   } catch (e) {
     console.error('save failed', e);
-    return json({ error: 'server' }, 500);
+    return json({ error: 'server', detail: describe(e) }, 500);
   }
   return json({ ok: true });
 }
